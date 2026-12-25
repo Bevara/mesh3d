@@ -1,5 +1,5 @@
 # mesh3d
-This filter draws 3D models as a picture of 1024 x 768 pixels: STL, Wavefront OBJ, PLY, glTF 2.0 (GLB, or glTF with its data inside), 3MF, FBX, and the clouds of points of LAS and LAZ.
+This filter draws 3D models as a picture of 1024 x 768 pixels: STL, Wavefront OBJ, PLY, glTF 2.0 (GLB, or glTF with its data inside), 3MF, FBX, and the clouds of points of LAS and LAZ. In an interactive canvas, the model is composed as a scene that is turned by hand.
 
 The model is seen from the front, 30 degrees to the right and 25 above, in
 parallel projection, and fills the picture on a white background. A file without
@@ -19,6 +19,24 @@ In a LAS or LAZ file, the points marked as noise or withheld are left out. Above
 3 million points, one out of a few is drawn.
 
 The renderer is in software: no WebGL is needed.
+
+## In a canvas
+
+```html
+<canvas is="universal-canvas_1" using="mm_solver_1.0.15" with="mesh3d_1"
+        data-url="https://example.org/model.glb" interactive></canvas>
+```
+
+With `interactive`, the module gives the model to the compositor of GPAC as a
+scene, 640 x 480: a drag turns it, the wheel brings it closer. This needs WebGL
+and the full solver, `mm_solver_1.0.9` or later. The first view is the one of the picture, in
+perspective.
+
+What differs from the picture:
+
+- a texture is drawn at 1024 x 1024 at most, or 2048 x 2048 with all its repetitions, and repeats up to 16 times on each axis;
+- the colours of the vertices are left out where there is a texture;
+- a cloud is drawn with 80,000 points at most.
 
 ## Requirements
 

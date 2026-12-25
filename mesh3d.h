@@ -24,6 +24,10 @@ typedef enum
 	MESH_LAS
 } MeshFormat;
 
+/* What the two filters of this module take. */
+#define MESH3D_EXTENSIONS "stl|obj|ply|glb|gltf|3mf|fbx|las|laz"
+#define MESH3D_MIME_TYPES "model/stl|application/sla|application/vnd.ms-pki.stl|model/obj|model/ply|model/gltf-binary|model/gltf+json|model/3mf|model/fbx|model/x-fbx|application/vnd.las|application/vnd.laszip|application/vnd.ms-package.3dmanufacturing-3dmodel+xml"
+
 #define MESH_OK              0
 #define MESH_ERR_MEMORY     -1
 #define MESH_ERR_BITSTREAM  -2   /* truncated, or not the format claimed */
@@ -92,7 +96,7 @@ typedef struct
 } Mesh;
 
 int mesh_init(Mesh *m);
-void mesh_free(Mesh *m);
+void mesh_release(Mesh *m);
 void mesh_material_default(MeshMaterial *mat);
 /* Make room for n more elements. */
 int mesh_grow(void **array, size_t *cap, size_t count, size_t more, size_t item);
@@ -116,7 +120,48 @@ int mesh_load_3mf(Mesh *m, const unsigned char *data, size_t size);
 int mesh_load_fbx(Mesh *m, const unsigned char *data, size_t size);
 int mesh_load_las(Mesh *m, const unsigned char *data, size_t size);
 
+/* Any of them. m is to be freed whatever the result. */
+int mesh_load(Mesh *m, MeshFormat format, const unsigned char *data, size_t size);
 int mesh_render(const Mesh *m, unsigned int width, unsigned int height, unsigned char *rgb);
+
+/* ---- the same, for a scene (mesh_scene.c) ---- */
+
+/* Of the sphere that the model fills. A step of the mouse wheel moves the eye by
+ * half of the width of the canvas, in units of the scene, and five times that
+ * when it starts further than 100 units away: this makes it an eighth of the way
+ * to the model. */
+#define MESH_RADIUS 900.0
+
+typedef struct
+{
+	unsigned int nv, ni;     /* vertices, and indices: 3 per triangle */
+	const float *p, *n, *c;  /* 3 per vertex; n and c may be NULL; colours in sRGB, 0 to 1 */
+	const float *t;          /* 2 per vertex, the bottom of the picture at 0; may be NULL */
+	const int *index;
+	unsigned int mat;        /* two shapes of the same material have the same look */
+	int textured;            /* see mesh_scene_texture() */
+	int unlit, cull;
+	float color[3], alpha;   /* the colour is replaced by c, or by the texture */
+} MeshShape;
+
+/* The lights stand still, and it is the eye that turns around the model. When a
+ * shape has colours at its vertices, they already have this light in them. */
+typedef struct
+{
+	float to[3], power;      /* to is the direction of the light, seen from the model */
+} MeshLight;
+#define MESH_LIGHTS 3
+#define MESH_AMBIENT 0.34f
+extern const MeshLight mesh_lights[MESH_LIGHTS];
+
+/* Called for each shape; what it points to is reused for the next one. Returns
+ * MESH_OK to go on. */
+typedef int (*mesh_shape_cb)(void *udta, const Mesh *m, const MeshShape *shape);
+int mesh_scene(const Mesh *m, mesh_shape_cb cb, void *udta);
+/* The picture of a material, malloc()'d, 3 or 4 bytes per pixel, bottom row
+ * first, with powers of two for sizes. */
+int mesh_scene_texture(const Mesh *m, unsigned int mat, unsigned int *width, unsigned int *height,
+                       int *components, unsigned char **pixels);
 
 /* A decimal number at *p, blanks before it skipped. 0 if there is none. */
 int mesh_number(const char **p, const char *end, double *v);

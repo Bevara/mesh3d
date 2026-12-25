@@ -606,25 +606,31 @@ int mesh_format_from_ext(const char *ext, MeshFormat *format)
 	return 0;
 }
 
+int mesh_load(Mesh *m, MeshFormat format, const unsigned char *data, size_t size)
+{
+	int err = mesh_init(m);
+	if (err != MESH_OK)
+		return err;
+	switch (format)
+	{
+	case MESH_STL: return mesh_load_stl(m, data, size);
+	case MESH_OBJ: return mesh_load_obj(m, data, size);
+	case MESH_PLY: return mesh_load_ply(m, data, size);
+	case MESH_GLTF: return mesh_load_gltf(m, data, size);
+	case MESH_3MF: return mesh_load_3mf(m, data, size);
+	case MESH_FBX: return mesh_load_fbx(m, data, size);
+	case MESH_LAS: return mesh_load_las(m, data, size);
+	default: return MESH_ERR_VARIANT;
+	}
+}
+
 int mesh_draw_file(MeshFormat format, const unsigned char *data, size_t size,
                    unsigned int width, unsigned int height, unsigned char *rgb)
 {
 	Mesh m;
-	int err = mesh_init(&m);
-	if (err == MESH_OK)
-		switch (format)
-		{
-		case MESH_STL: err = mesh_load_stl(&m, data, size); break;
-		case MESH_OBJ: err = mesh_load_obj(&m, data, size); break;
-		case MESH_PLY: err = mesh_load_ply(&m, data, size); break;
-		case MESH_GLTF: err = mesh_load_gltf(&m, data, size); break;
-		case MESH_3MF: err = mesh_load_3mf(&m, data, size); break;
-		case MESH_FBX: err = mesh_load_fbx(&m, data, size); break;
-		case MESH_LAS: err = mesh_load_las(&m, data, size); break;
-		default: err = MESH_ERR_VARIANT; break;
-		}
+	int err = mesh_load(&m, format, data, size);
 	if (err == MESH_OK)
 		err = mesh_render(&m, width, height, rgb);
-	mesh_free(&m);
+	mesh_release(&m);
 	return err;
 }

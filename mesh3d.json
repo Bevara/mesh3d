@@ -1,17 +1,19 @@
 {
     "name": "mesh3d",
-    "version": "1.2.0",
+    "version": "1.3.0",
     "description": "3D model viewer (STL, OBJ, PLY, glTF, 3MF, FBX, LAS, LAZ)",
     "filters": [
-        "mesh3ddec"
+        "mesh3ddec",
+        "mesh3dscene"
     ],
-    "help": "This filter draws 3D models as a picture of 1024 x 768 pixels: STL, Wavefront OBJ, PLY, glTF 2.0 (GLB, or glTF with its data inside), 3MF, FBX, and the clouds of points of LAS and LAZ.",
+    "help": "This filter draws 3D models as a picture of 1024 x 768 pixels: STL, Wavefront OBJ, PLY, glTF 2.0 (GLB, or glTF with its data inside), 3MF, FBX, and the clouds of points of LAS and LAZ. In an interactive canvas, the model is composed as a scene that is turned by hand.",
     "support": [
         "image"
     ],
     "sources": "https://bevara.ddns.net/sources/mesh3d.accessor",
     "filter_source": {
-        "mesh3ddec": "dec_mesh3d.c"
+        "mesh3ddec": "dec_mesh3d.c",
+        "mesh3dscene": "scene_mesh3d.c"
     },
     "extension": {
         "stl": "img",

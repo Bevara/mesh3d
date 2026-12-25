@@ -56,7 +56,7 @@ int mesh_init(Mesh *m)
 	return err;
 }
 
-void mesh_free(Mesh *m)
+void mesh_release(Mesh *m)
 {
 	size_t i;
 	for (i = 0; i < m->ntex; i++)

@@ -163,8 +163,8 @@ static void mesh3ddec_finalize(GF_Filter *filter)
 static const GF_FilterCapability Mesh3DDecCaps[] =
 	{
 		CAP_UINT(GF_CAPS_INPUT, GF_PROP_PID_STREAM_TYPE, GF_STREAM_FILE),
-		CAP_STRING(GF_CAPS_INPUT, GF_PROP_PID_FILE_EXT, "stl|obj|ply|glb|gltf|3mf|fbx|las|laz"),
-		CAP_STRING(GF_CAPS_INPUT, GF_PROP_PID_MIME, "model/stl|application/sla|application/vnd.ms-pki.stl|model/obj|model/ply|model/gltf-binary|model/gltf+json|model/3mf|model/fbx|model/x-fbx|application/vnd.las|application/vnd.laszip|application/vnd.ms-package.3dmanufacturing-3dmodel+xml"),
+		CAP_STRING(GF_CAPS_INPUT, GF_PROP_PID_FILE_EXT, MESH3D_EXTENSIONS),
+		CAP_STRING(GF_CAPS_INPUT, GF_PROP_PID_MIME, MESH3D_MIME_TYPES),
 		CAP_UINT(GF_CAPS_OUTPUT, GF_PROP_PID_STREAM_TYPE, GF_STREAM_VISUAL),
 		CAP_UINT(GF_CAPS_OUTPUT, GF_PROP_PID_CODECID, GF_CODECID_RAW),
 };
@@ -174,6 +174,8 @@ GF_FilterRegister Mesh3DDecoderRegister = {
 	GF_FS_SET_DESCRIPTION("3D model viewer (STL, OBJ, PLY, glTF, 3MF, FBX)")
 		GF_FS_SET_HELP("This filter draws 3D models as a picture of 1024 x 768 pixels: STL, Wavefront OBJ, PLY, glTF 2.0 (GLB, or glTF with its data inside), 3MF and FBX. The point of view is fixed: from the front, to the right and above. Animations are not played, and the materials an OBJ keeps in another file are not seen.")
 			.private_size = sizeof(GF_Mesh3DDecCtx),
+	/* after mesh3dscene, when the session can take either: see scene_mesh3d.c */
+	.priority = 1,
 	SETCAPS(Mesh3DDecCaps),
 	.configure_pid = mesh3ddec_configure_pid,
 	.process = mesh3ddec_process,
@@ -186,8 +188,11 @@ const GF_FilterRegister *EMSCRIPTEN_KEEPALIVE mesh3ddec_register(GF_FilterSessio
 	return &Mesh3DDecoderRegister;
 }
 
+const GF_FilterRegister *mesh3dscene_register(GF_FilterSession *session);
+
 #include "filter_register.h"
 __attribute__((constructor))
 void register_mesh3ddec(void) {
     gf_filter_auto_register("mesh3ddec", mesh3ddec_register);
+    gf_filter_auto_register("mesh3dscene", mesh3dscene_register);
 }

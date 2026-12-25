@@ -7,6 +7,8 @@ add_definitions(-fpic)
 
 SET(MESH3D_SRC
         ${CMAKE_CURRENT_SOURCE_DIR}/dec_mesh3d.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/scene_mesh3d.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/mesh_scene.c
         ${CMAKE_CURRENT_SOURCE_DIR}/mesh_load.c
         ${CMAKE_CURRENT_SOURCE_DIR}/mesh_gltf.c
         ${CMAKE_CURRENT_SOURCE_DIR}/mesh_3mf.c
