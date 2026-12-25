@@ -1,11 +1,11 @@
 {
     "name": "mesh3d",
-    "version": "1.0.0",
-    "description": "3D model viewer (STL, OBJ, PLY, glTF, 3MF)",
+    "version": "1.1.0",
+    "description": "3D model viewer (STL, OBJ, PLY, glTF, 3MF, FBX)",
     "filters": [
         "mesh3ddec"
     ],
-    "help": "This filter draws 3D models as a picture of 1024 x 768 pixels: STL, Wavefront OBJ, PLY, glTF 2.0 (GLB, or glTF with its data inside) and 3MF.",
+    "help": "This filter draws 3D models as a picture of 1024 x 768 pixels: STL, Wavefront OBJ, PLY, glTF 2.0 (GLB, or glTF with its data inside), 3MF and FBX.",
     "support": [
         "image"
     ],
@@ -19,7 +19,8 @@
         "ply": "img",
         "glb": "img",
         "gltf": "img",
-        "3mf": "img"
+        "3mf": "img",
+        "fbx": "img"
     },
     "using": [
         "mm_solver_minimal_1.0.1",
@@ -39,7 +40,7 @@
     ],
     "patents": {
         "status": "royalty-free",
-        "note": "STL, OBJ, PLY, glTF 2.0 (Khronos, ISO/IEC 12113), 3MF (3MF Consortium)",
+        "note": "STL, OBJ, PLY, glTF 2.0 (Khronos, ISO/IEC 12113), 3MF (3MF Consortium); FBX is a proprietary format of Autodesk, read here without its SDK",
         "checked": "2026-12-25"
     }
 }

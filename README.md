@@ -1,5 +1,5 @@
 # mesh3d
-This filter draws 3D models as a picture of 1024 x 768 pixels: STL, Wavefront OBJ, PLY, glTF 2.0 (GLB, or glTF with its data inside) and 3MF.
+This filter draws 3D models as a picture of 1024 x 768 pixels: STL, Wavefront OBJ, PLY, glTF 2.0 (GLB, or glTF with its data inside), 3MF and FBX.
 
 The model is seen from the front, 30 degrees to the right and 25 above, in
 parallel projection, and fills the picture on a white background. A file without
@@ -12,6 +12,7 @@ colours is drawn in grey.
 | PLY | text and binary (both byte orders), normals, colours, clouds of points | triangle strips |
 | glTF 2.0 | GLB, or glTF with its data inside; materials, JPEG and PNG textures, skins and morph targets at rest | data in other files, Draco and meshopt compression, animations |
 | 3MF | core, colours and textures, objects in other parts (production) | beam lattices, composite materials |
+| FBX | binary and text, versions 3000 to 7700; materials, JPEG and PNG textures inside the file, vertex colours, skins and blend shapes at rest, first level of detail | textures in other files, NURBS, subdivision (the base mesh is drawn), animations |
 
 The renderer is in software: no WebGL is needed.
 

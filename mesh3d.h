@@ -1,8 +1,9 @@
 /*
- *  3D models to a picture: STL, Wavefront OBJ, PLY, glTF 2.0 (GLB) and 3MF.
+ *  3D models to a picture: STL, Wavefront OBJ, PLY, glTF 2.0 (GLB), 3MF
+ *  and FBX.
  *
- *  The readers (mesh_load.c, mesh_gltf.c, mesh_3mf.c) all fill the same Mesh,
- *  which mesh_render.c draws in software from one fixed point of view. None of
+ *  The readers (mesh_load.c, mesh_gltf.c, mesh_3mf.c, mesh_fbx.c) all fill the same
+ *  Mesh, which mesh_render.c draws in software from one fixed point of view. None of
  *  these files depends on GPAC or emscripten, so they can be compiled natively
  *  and checked against another implementation.
  */
@@ -18,7 +19,8 @@ typedef enum
 	MESH_OBJ,
 	MESH_PLY,
 	MESH_GLTF,
-	MESH_3MF
+	MESH_3MF,
+	MESH_FBX
 } MeshFormat;
 
 #define MESH_OK              0
@@ -95,6 +97,9 @@ void mesh_material_default(MeshMaterial *mat);
 int mesh_grow(void **array, size_t *cap, size_t count, size_t more, size_t item);
 int mesh_add_vertices(Mesh *m, size_t n, MeshVertex **out);
 int mesh_add_triangle(Mesh *m, size_t a, size_t b, size_t c, unsigned int mat);
+/* The triangles from the given one on are the fan of one polygon: when it is
+ * concave, they are replaced by others that stay inside it. */
+void mesh_cut_polygon(Mesh *m, size_t from);
 
 /* Decodes a JPEG or PNG picture into a new texture; *index is -1, without an
  * error, when the picture is of another kind or damaged. */
@@ -107,6 +112,7 @@ int mesh_load_obj(Mesh *m, const unsigned char *data, size_t size);
 int mesh_load_ply(Mesh *m, const unsigned char *data, size_t size);
 int mesh_load_gltf(Mesh *m, const unsigned char *data, size_t size);
 int mesh_load_3mf(Mesh *m, const unsigned char *data, size_t size);
+int mesh_load_fbx(Mesh *m, const unsigned char *data, size_t size);
 
 int mesh_render(const Mesh *m, unsigned int width, unsigned int height, unsigned char *rgb);
 

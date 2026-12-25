@@ -100,6 +100,101 @@ int mesh_add_triangle(Mesh *m, size_t a, size_t b, size_t c, unsigned int mat)
 	return MESH_OK;
 }
 
+/* Twice the area of a triangle seen along the axis that q leaves out. */
+static double turn(const double *a, const double *b, const double *c)
+{
+	return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+}
+
+#define MAX_CORNERS 2000
+
+void mesh_cut_polygon(Mesh *m, size_t from)
+{
+	const size_t n = m->nt - from + 2;
+	MeshTri *t = m->t + from;
+	double (*q)[2], normal[3] = {0, 0, 0}, sign;
+	unsigned int *at, *cut;
+	size_t i, left, made = 0, misses = 0;
+	int x, y, concave = 0;
+
+	if (m->nt <= from + 1 || n > MAX_CORNERS)
+		return;
+	for (i = 0; i < n - 2; i++)
+		if (t[i].v[0] >= m->nv || t[i].v[1] >= m->nv || t[i].v[2] >= m->nv)
+			return;
+	q = malloc(n * sizeof(*q));
+	at = malloc(n * sizeof(*at));
+	cut = malloc((n - 2) * 3 * sizeof(*cut));
+	if (!q || !at || !cut)
+		goto done; /* the fan stays */
+	for (i = 0; i < n - 2; i++)
+	{
+		const float *a = m->v[t[i].v[0]].p, *b = m->v[t[i].v[1]].p, *c = m->v[t[i].v[2]].p;
+		for (x = 0; x < 3; x++)
+		{
+			y = (x + 1) % 3;
+			normal[(x + 2) % 3] += ((double)b[x] - a[x]) * ((double)c[y] - a[y]) - ((double)b[y] - a[y]) * ((double)c[x] - a[x]);
+		}
+	}
+	x = 0;
+	for (i = 1; i < 3; i++)
+		if (fabs(normal[i]) > fabs(normal[x]))
+			x = (int)i;
+	sign = normal[x] < 0 ? -1 : 1;
+	y = (x + 2) % 3;
+	x = (x + 1) % 3;
+	for (i = 0; i < n; i++)
+	{
+		const float *p;
+		at[i] = i == 0 ? t[0].v[0] : i == 1 ? t[0].v[1] : t[i - 2].v[2];
+		p = m->v[at[i]].p;
+		q[i][0] = p[x];
+		q[i][1] = p[y] * sign;
+	}
+	for (i = 0; i < n && !concave; i++)
+		concave = turn(q[i], q[(i + 1) % n], q[(i + 2) % n]) < -1e-6 * fabs(normal[(y + 1) % 3]);
+	if (!concave)
+		goto done;
+	/* ears: corners that turn the right way, with no other one inside */
+	for (left = n, i = 0; left > 3 && misses < left; )
+	{
+		const size_t a = i % left, b = (i + 1) % left, c = (i + 2) % left;
+		size_t k;
+		int ear = turn(q[a], q[b], q[c]) > 0;
+		for (k = 0; k < left && ear; k++)
+			if (k != a && k != b && k != c && turn(q[a], q[b], q[k]) > 0 && turn(q[b], q[c], q[k]) > 0 && turn(q[c], q[a], q[k]) > 0)
+				ear = 0;
+		if (!ear)
+		{
+			i++;
+			misses++;
+			continue;
+		}
+		cut[made * 3] = at[a];
+		cut[made * 3 + 1] = at[b];
+		cut[made * 3 + 2] = at[c];
+		made++;
+		misses = 0;
+		left--;
+		memmove(at + b, at + b + 1, (left - b) * sizeof(*at));
+		memmove(q + b, q + b + 1, (left - b) * sizeof(*q));
+		if (b < a)
+			i = a - 1;
+		else
+			i = a;
+	}
+	if (left == 3)
+	{
+		memcpy(cut + made * 3, at, 3 * sizeof(*cut));
+		for (i = 0; i < n - 2; i++)
+			memcpy(t[i].v, cut + i * 3, sizeof(t[i].v));
+	}
+done:
+	free(q);
+	free(at);
+	free(cut);
+}
+
 double mesh_srgb8_to_linear(unsigned char c)
 {
 	double v = c / 255.0;
@@ -487,6 +582,8 @@ int mesh_load_obj(Mesh *m, const unsigned char *data, size_t size)
 				last = at;
 				corner++;
 			}
+			if (err == MESH_OK && corner > 3)
+				mesh_cut_polygon(m, m->nt - (size_t)(corner - 2));
 		}
 		p = next;
 	}
@@ -693,6 +790,8 @@ static int ply_element(Mesh *m, PlyReader *r, int kind, double count, const PlyP
 					}
 					last = (size_t)v;
 				}
+				if (valid && len > 3 && kind == 2 && props[k].use == USE_INDICES)
+					mesh_cut_polygon(m, m->nt - (size_t)(len - 2));
 			}
 		}
 		if (kind != 1)

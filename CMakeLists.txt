@@ -10,11 +10,12 @@ SET(MESH3D_SRC
         ${CMAKE_CURRENT_SOURCE_DIR}/mesh_load.c
         ${CMAKE_CURRENT_SOURCE_DIR}/mesh_gltf.c
         ${CMAKE_CURRENT_SOURCE_DIR}/mesh_3mf.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/mesh_fbx.c
         ${CMAKE_CURRENT_SOURCE_DIR}/mesh_image.c
         ${CMAKE_CURRENT_SOURCE_DIR}/mesh_render.c
 )
 
-# cgltf and stb_image are single headers, in include/.
+# cgltf, stb_image and ufbx are single files, in include/.
 SET(MESH3D_LIBS)
 
 SET(MESH3D_INC
