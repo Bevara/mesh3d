@@ -1,11 +1,11 @@
 {
     "name": "mesh3d",
-    "version": "1.1.0",
-    "description": "3D model viewer (STL, OBJ, PLY, glTF, 3MF, FBX)",
+    "version": "1.2.0",
+    "description": "3D model viewer (STL, OBJ, PLY, glTF, 3MF, FBX, LAS, LAZ)",
     "filters": [
         "mesh3ddec"
     ],
-    "help": "This filter draws 3D models as a picture of 1024 x 768 pixels: STL, Wavefront OBJ, PLY, glTF 2.0 (GLB, or glTF with its data inside), 3MF and FBX.",
+    "help": "This filter draws 3D models as a picture of 1024 x 768 pixels: STL, Wavefront OBJ, PLY, glTF 2.0 (GLB, or glTF with its data inside), 3MF, FBX, and the clouds of points of LAS and LAZ.",
     "support": [
         "image"
     ],
@@ -20,7 +20,9 @@
         "glb": "img",
         "gltf": "img",
         "3mf": "img",
-        "fbx": "img"
+        "fbx": "img",
+        "las": "img",
+        "laz": "img"
     },
     "using": [
         "mm_solver_minimal_1.0.1",
@@ -40,7 +42,7 @@
     ],
     "patents": {
         "status": "royalty-free",
-        "note": "STL, OBJ, PLY, glTF 2.0 (Khronos, ISO/IEC 12113), 3MF (3MF Consortium); FBX is a proprietary format of Autodesk, read here without its SDK",
+        "note": "STL, OBJ, PLY, glTF 2.0 (Khronos, ISO/IEC 12113), 3MF (3MF Consortium); FBX is a proprietary format of Autodesk, read here without its SDK; LAS (ASPRS, OGC community standard) and LAZ (LASzip, Apache-2.0)",
         "checked": "2026-12-25"
     }
 }

@@ -20,7 +20,8 @@ typedef enum
 	MESH_PLY,
 	MESH_GLTF,
 	MESH_3MF,
-	MESH_FBX
+	MESH_FBX,
+	MESH_LAS
 } MeshFormat;
 
 #define MESH_OK              0
@@ -113,6 +114,7 @@ int mesh_load_ply(Mesh *m, const unsigned char *data, size_t size);
 int mesh_load_gltf(Mesh *m, const unsigned char *data, size_t size);
 int mesh_load_3mf(Mesh *m, const unsigned char *data, size_t size);
 int mesh_load_fbx(Mesh *m, const unsigned char *data, size_t size);
+int mesh_load_las(Mesh *m, const unsigned char *data, size_t size);
 
 int mesh_render(const Mesh *m, unsigned int width, unsigned int height, unsigned char *rgb);
 

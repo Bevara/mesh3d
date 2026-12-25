@@ -590,7 +590,8 @@ done:
 int mesh_format_from_ext(const char *ext, MeshFormat *format)
 {
 	static const struct { const char *ext; MeshFormat format; } known[] = {
-		{"stl", MESH_STL}, {"obj", MESH_OBJ}, {"ply", MESH_PLY}, {"glb", MESH_GLTF}, {"gltf", MESH_GLTF}, {"3mf", MESH_3MF}, {"fbx", MESH_FBX}};
+		{"stl", MESH_STL}, {"obj", MESH_OBJ}, {"ply", MESH_PLY}, {"glb", MESH_GLTF}, {"gltf", MESH_GLTF}, {"3mf", MESH_3MF}, {"fbx", MESH_FBX},
+		{"las", MESH_LAS}, {"laz", MESH_LAS}};
 	size_t i, k;
 	for (i = 0; i < sizeof(known) / sizeof(known[0]); i++)
 	{
@@ -619,6 +620,7 @@ int mesh_draw_file(MeshFormat format, const unsigned char *data, size_t size,
 		case MESH_GLTF: err = mesh_load_gltf(&m, data, size); break;
 		case MESH_3MF: err = mesh_load_3mf(&m, data, size); break;
 		case MESH_FBX: err = mesh_load_fbx(&m, data, size); break;
+		case MESH_LAS: err = mesh_load_las(&m, data, size); break;
 		default: err = MESH_ERR_VARIANT; break;
 		}
 	if (err == MESH_OK)

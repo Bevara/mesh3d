@@ -163,8 +163,8 @@ static void mesh3ddec_finalize(GF_Filter *filter)
 static const GF_FilterCapability Mesh3DDecCaps[] =
 	{
 		CAP_UINT(GF_CAPS_INPUT, GF_PROP_PID_STREAM_TYPE, GF_STREAM_FILE),
-		CAP_STRING(GF_CAPS_INPUT, GF_PROP_PID_FILE_EXT, "stl|obj|ply|glb|gltf|3mf|fbx"),
-		CAP_STRING(GF_CAPS_INPUT, GF_PROP_PID_MIME, "model/stl|application/sla|application/vnd.ms-pki.stl|model/obj|model/ply|model/gltf-binary|model/gltf+json|model/3mf|model/fbx|model/x-fbx|application/vnd.ms-package.3dmanufacturing-3dmodel+xml"),
+		CAP_STRING(GF_CAPS_INPUT, GF_PROP_PID_FILE_EXT, "stl|obj|ply|glb|gltf|3mf|fbx|las|laz"),
+		CAP_STRING(GF_CAPS_INPUT, GF_PROP_PID_MIME, "model/stl|application/sla|application/vnd.ms-pki.stl|model/obj|model/ply|model/gltf-binary|model/gltf+json|model/3mf|model/fbx|model/x-fbx|application/vnd.las|application/vnd.laszip|application/vnd.ms-package.3dmanufacturing-3dmodel+xml"),
 		CAP_UINT(GF_CAPS_OUTPUT, GF_PROP_PID_STREAM_TYPE, GF_STREAM_VISUAL),
 		CAP_UINT(GF_CAPS_OUTPUT, GF_PROP_PID_CODECID, GF_CODECID_RAW),
 };
