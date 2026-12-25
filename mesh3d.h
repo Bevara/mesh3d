@@ -1,10 +1,11 @@
 /*
  *  3D models to a picture: STL, Wavefront OBJ, PLY, glTF 2.0 (GLB), 3MF,
- *  FBX and USD (USDZ).
+ *  FBX, USD (USDZ) and CIF (crystals and macromolecules).
  *
  *  The readers (mesh_load.c, mesh_gltf.c, mesh_3mf.c, mesh_fbx.c,
- *  mesh_las.c, mesh_usd.c) all fill the same Mesh, which mesh_render.c draws in software from one fixed point of view. None of
- *  these files depends on GPAC or emscripten, so they can be compiled natively
+ *  mesh_las.c, mesh_usd.c, mesh_cif.c) all fill the same Mesh, which
+ *  mesh_render.c draws in software from one fixed point of view. None of these
+ *  files depends on GPAC or emscripten, so they can be compiled natively
  *  and checked against another implementation.
  */
 
@@ -22,12 +23,13 @@ typedef enum
 	MESH_3MF,
 	MESH_FBX,
 	MESH_LAS,
-	MESH_USD
+	MESH_USD,
+	MESH_CIF
 } MeshFormat;
 
 /* What the two filters of this module take. */
-#define MESH3D_EXTENSIONS "stl|obj|ply|glb|gltf|3mf|fbx|las|laz|usdz|usdc|usda|usd"
-#define MESH3D_MIME_TYPES "model/stl|application/sla|application/vnd.ms-pki.stl|model/obj|model/ply|model/gltf-binary|model/gltf+json|model/3mf|model/fbx|model/x-fbx|model/vnd.usdz+zip|model/vnd.usda|model/vnd.pixar.usd|application/vnd.autodesk.fbx|application/vnd.las|application/vnd.laszip|application/vnd.ms-package.3dmanufacturing-3dmodel+xml"
+#define MESH3D_EXTENSIONS "stl|obj|ply|glb|gltf|3mf|fbx|las|laz|usdz|usdc|usda|usd|cif|mmcif"
+#define MESH3D_MIME_TYPES "model/stl|application/sla|application/vnd.ms-pki.stl|model/obj|model/ply|model/gltf-binary|model/gltf+json|model/3mf|model/fbx|model/x-fbx|model/vnd.usdz+zip|model/vnd.usda|model/vnd.pixar.usd|application/vnd.autodesk.fbx|chemical/x-cif|chemical/x-mmcif|application/vnd.las|application/vnd.laszip|application/vnd.ms-package.3dmanufacturing-3dmodel+xml"
 
 #define MESH_OK              0
 #define MESH_ERR_MEMORY     -1
@@ -120,6 +122,7 @@ int mesh_load_gltf(Mesh *m, const unsigned char *data, size_t size);
 int mesh_load_3mf(Mesh *m, const unsigned char *data, size_t size);
 int mesh_load_fbx(Mesh *m, const unsigned char *data, size_t size);
 int mesh_load_usd(Mesh *m, const unsigned char *data, size_t size);
+int mesh_load_cif(Mesh *m, const unsigned char *data, size_t size);
 int mesh_load_las(Mesh *m, const unsigned char *data, size_t size);
 
 /* Any of them. m is to be freed whatever the result. */

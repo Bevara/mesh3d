@@ -1,12 +1,12 @@
 {
     "name": "mesh3d",
-    "version": "1.4.0",
-    "description": "3D model viewer (STL, OBJ, PLY, glTF, 3MF, FBX, USDZ, LAS, LAZ)",
+    "version": "1.5.0",
+    "description": "3D model viewer (STL, OBJ, PLY, glTF, 3MF, FBX, USDZ, LAS, LAZ, CIF)",
     "filters": [
         "mesh3ddec",
         "mesh3dscene"
     ],
-    "help": "This filter draws 3D models as a picture of 1024 x 768 pixels: STL, Wavefront OBJ, PLY, glTF 2.0 (GLB, or glTF with its data inside), 3MF, FBX, USD (USDZ, or a single .usdc or .usda), and the clouds of points of LAS and LAZ. In an interactive canvas, the model is composed as a scene that is turned by hand.",
+    "help": "This filter draws 3D models as a picture of 1024 x 768 pixels: STL, Wavefront OBJ, PLY, glTF 2.0 (GLB, or glTF with its data inside), 3MF, FBX, USD (USDZ, or a single .usdc or .usda), the clouds of points of LAS and LAZ, and the crystals, molecules and proteins of CIF. In an interactive canvas, the model is composed as a scene that is turned by hand.",
     "support": [
         "image"
     ],
@@ -28,7 +28,9 @@
         "usdz": "img",
         "usdc": "img",
         "usda": "img",
-        "usd": "img"
+        "usd": "img",
+        "cif": "img",
+        "mmcif": "img"
     },
     "using": [
         "mm_solver_minimal_1.0.1",
@@ -48,7 +50,7 @@
     ],
     "patents": {
         "status": "royalty-free",
-        "note": "STL, OBJ, PLY, glTF 2.0 (Khronos, ISO/IEC 12113), 3MF (3MF Consortium); FBX is a proprietary format of Autodesk, read here without its SDK; USD (Pixar, Alliance for OpenUSD); LAS (ASPRS, OGC community standard) and LAZ (LASzip, Apache-2.0)",
+        "note": "STL, OBJ, PLY, glTF 2.0 (Khronos, ISO/IEC 12113), 3MF (3MF Consortium); FBX is a proprietary format of Autodesk, read here without its SDK; USD (Pixar, Alliance for OpenUSD); LAS (ASPRS, OGC community standard) and LAZ (LASzip, Apache-2.0); CIF and mmCIF (IUCr, wwPDB)",
         "checked": "2026-12-25"
     }
 }

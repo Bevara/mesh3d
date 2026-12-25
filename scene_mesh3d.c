@@ -2,7 +2,7 @@
  *			GPAC - Multimedia Framework C SDK
  *
  *  This file is part of GPAC / 3D model loader: STL, Wavefront OBJ, PLY,
- *  glTF 2.0, 3MF, FBX, LAS, LAZ and USD, into the scene graph of the compositor.
+ *  glTF 2.0, 3MF, FBX, LAS, LAZ, USD and CIF, into the scene graph of the compositor.
  *
  *  It is the second filter of this module. dec_mesh3d.c draws a model as a
  *  picture, for a page that shows an image; this one gives the compositor a
@@ -444,7 +444,7 @@ static const GF_FilterCapability Mesh3DSceneCaps[] =
 
 GF_FilterRegister Mesh3DSceneRegister = {
 	.name = "mesh3dscene",
-	GF_FS_SET_DESCRIPTION("3D model scene (STL, OBJ, PLY, glTF, 3MF, FBX, LAS, USDZ)")
+	GF_FS_SET_DESCRIPTION("3D model scene (STL, OBJ, PLY, glTF, 3MF, FBX, LAS, USDZ, CIF)")
 		GF_FS_SET_HELP("This filter gives a 3D model to the compositor as a scene, in which the model can be turned by hand. It reads the formats of mesh3ddec.")
 			.private_size = sizeof(GF_Mesh3DSceneCtx),
 	.flags = GF_FS_REG_MAIN_THREAD,

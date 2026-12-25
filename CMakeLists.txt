@@ -15,6 +15,7 @@ SET(MESH3D_SRC
         ${CMAKE_CURRENT_SOURCE_DIR}/mesh_fbx.c
         ${CMAKE_CURRENT_SOURCE_DIR}/mesh_las.c
         ${CMAKE_CURRENT_SOURCE_DIR}/mesh_usd.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/mesh_cif.c
         ${CMAKE_CURRENT_SOURCE_DIR}/usd_layer.c
         ${CMAKE_CURRENT_SOURCE_DIR}/mesh_zip.c
         ${CMAKE_CURRENT_SOURCE_DIR}/mesh_image.c
