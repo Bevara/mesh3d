@@ -431,11 +431,13 @@ static GF_Err mesh3dscene_process(GF_Filter *filter)
 	       res == MESH_ERR_VARIANT || res == MESH_ERR_EXTERNAL ? GF_NOT_SUPPORTED : GF_NON_COMPLIANT_BITSTREAM;
 }
 
+/* No MIME type here: a filter that has some is only given the files that come with
+ * one of them, and web servers have types of their own for these (application/x-tgif
+ * for an OBJ). The extension is what tells the format in any case. */
 static const GF_FilterCapability Mesh3DSceneCaps[] =
 	{
 		CAP_UINT(GF_CAPS_INPUT, GF_PROP_PID_STREAM_TYPE, GF_STREAM_FILE),
 		CAP_STRING(GF_CAPS_INPUT, GF_PROP_PID_FILE_EXT, MESH3D_EXTENSIONS),
-		CAP_STRING(GF_CAPS_INPUT, GF_PROP_PID_MIME, MESH3D_MIME_TYPES),
 		CAP_UINT(GF_CAPS_OUTPUT, GF_PROP_PID_STREAM_TYPE, GF_STREAM_SCENE),
 		CAP_UINT(GF_CAPS_OUTPUT, GF_PROP_PID_CODECID, GF_CODECID_RAW),
 };

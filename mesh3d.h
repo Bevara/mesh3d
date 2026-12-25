@@ -26,7 +26,7 @@ typedef enum
 
 /* What the two filters of this module take. */
 #define MESH3D_EXTENSIONS "stl|obj|ply|glb|gltf|3mf|fbx|las|laz"
-#define MESH3D_MIME_TYPES "model/stl|application/sla|application/vnd.ms-pki.stl|model/obj|model/ply|model/gltf-binary|model/gltf+json|model/3mf|model/fbx|model/x-fbx|application/vnd.las|application/vnd.laszip|application/vnd.ms-package.3dmanufacturing-3dmodel+xml"
+#define MESH3D_MIME_TYPES "model/stl|application/sla|application/vnd.ms-pki.stl|model/obj|model/ply|model/gltf-binary|model/gltf+json|model/3mf|model/fbx|model/x-fbx|application/vnd.autodesk.fbx|application/vnd.las|application/vnd.laszip|application/vnd.ms-package.3dmanufacturing-3dmodel+xml"
 
 #define MESH_OK              0
 #define MESH_ERR_MEMORY     -1
