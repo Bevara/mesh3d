@@ -1,0 +1,45 @@
+{
+    "name": "mesh3d",
+    "version": "1.0.0",
+    "description": "3D model viewer (STL, OBJ, PLY, glTF, 3MF)",
+    "filters": [
+        "mesh3ddec"
+    ],
+    "help": "This filter draws 3D models as a picture of 1024 x 768 pixels: STL, Wavefront OBJ, PLY, glTF 2.0 (GLB, or glTF with its data inside) and 3MF.",
+    "support": [
+        "image"
+    ],
+    "sources": "https://bevara.ddns.net/sources/mesh3d.accessor",
+    "filter_source": {
+        "mesh3ddec": "dec_mesh3d.c"
+    },
+    "extension": {
+        "stl": "img",
+        "obj": "img",
+        "ply": "img",
+        "glb": "img",
+        "gltf": "img",
+        "3mf": "img"
+    },
+    "using": [
+        "mm_solver_minimal_1.0.1",
+        "mm_solver_1.0.1",
+        "mm_solver_1.0.2",
+        "mm_solver_1.0.3",
+        "mm_solver_1.0.4",
+        "mm_solver_1.0.5",
+        "mm_solver_1.0.6",
+        "mm_solver_1.0.7",
+        "mm_solver_1.0.8",
+        "mm_solver_1.0.9",
+        "mm_solver_1.0.10",
+        "mm_solver_1.0.11",
+        "mm_solver_1.0.14",
+        "mm_solver_1.0.15"
+    ],
+    "patents": {
+        "status": "royalty-free",
+        "note": "STL, OBJ, PLY, glTF 2.0 (Khronos, ISO/IEC 12113), 3MF (3MF Consortium)",
+        "checked": "2026-12-25"
+    }
+}

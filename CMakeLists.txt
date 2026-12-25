@@ -1,0 +1,32 @@
+cmake_minimum_required(VERSION 3.7)
+project(Filters)
+
+include(filters.cmake)
+
+add_definitions(-fpic)
+
+SET(MESH3D_SRC
+        ${CMAKE_CURRENT_SOURCE_DIR}/dec_mesh3d.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/mesh_load.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/mesh_gltf.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/mesh_3mf.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/mesh_image.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/mesh_render.c
+)
+
+# cgltf and stb_image are single headers, in include/.
+SET(MESH3D_LIBS)
+
+SET(MESH3D_INC
+        ${CMAKE_CURRENT_SOURCE_DIR}
+        ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+add_filter(mesh3d
+        "${MESH3D_SRC}"
+        "${MESH3D_LIBS}"
+        []
+        ""
+        "${MESH3D_INC}"
+        ""
+        "1")
