@@ -2,7 +2,7 @@
  *			GPAC - Multimedia Framework C SDK
  *
  *  This file is part of GPAC / 3D model loader: STL, Wavefront OBJ, PLY,
- *  glTF 2.0, 3MF, FBX, LAS and LAZ, into the scene graph of the compositor.
+ *  glTF 2.0, 3MF, FBX, LAS, LAZ and USD, into the scene graph of the compositor.
  *
  *  It is the second filter of this module. dec_mesh3d.c draws a model as a
  *  picture, for a page that shows an image; this one gives the compositor a
@@ -423,7 +423,7 @@ static GF_Err mesh3dscene_process(GF_Filter *filter)
 	}
 	why = res == MESH_ERR_MEMORY ? "Not enough memory" :
 	      res == MESH_ERR_VARIANT ? "Unsupported variant of this format" :
-	      res == MESH_ERR_EXTERNAL ? "The data of this glTF are in other files: a .glb holds them all" :
+	      res == MESH_ERR_EXTERNAL ? "The data of this model are in other files: a .glb or a .usdz holds them all" :
 	      res == MESH_ERR_EMPTY ? "Nothing to draw in this file" : "Truncated or malformed file";
 	GF_LOG(GF_LOG_ERROR, GF_LOG_CODEC, ("[Mesh3DScene] %s\n", why));
 	gf_filter_pid_set_eos(ctx->opid);
@@ -444,7 +444,7 @@ static const GF_FilterCapability Mesh3DSceneCaps[] =
 
 GF_FilterRegister Mesh3DSceneRegister = {
 	.name = "mesh3dscene",
-	GF_FS_SET_DESCRIPTION("3D model scene (STL, OBJ, PLY, glTF, 3MF, FBX, LAS)")
+	GF_FS_SET_DESCRIPTION("3D model scene (STL, OBJ, PLY, glTF, 3MF, FBX, LAS, USDZ)")
 		GF_FS_SET_HELP("This filter gives a 3D model to the compositor as a scene, in which the model can be turned by hand. It reads the formats of mesh3ddec.")
 			.private_size = sizeof(GF_Mesh3DSceneCtx),
 	.flags = GF_FS_REG_MAIN_THREAD,

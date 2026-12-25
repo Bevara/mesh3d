@@ -1,9 +1,9 @@
 /*
- *  3D models to a picture: STL, Wavefront OBJ, PLY, glTF 2.0 (GLB), 3MF
- *  and FBX.
+ *  3D models to a picture: STL, Wavefront OBJ, PLY, glTF 2.0 (GLB), 3MF,
+ *  FBX and USD (USDZ).
  *
- *  The readers (mesh_load.c, mesh_gltf.c, mesh_3mf.c, mesh_fbx.c) all fill the same
- *  Mesh, which mesh_render.c draws in software from one fixed point of view. None of
+ *  The readers (mesh_load.c, mesh_gltf.c, mesh_3mf.c, mesh_fbx.c,
+ *  mesh_las.c, mesh_usd.c) all fill the same Mesh, which mesh_render.c draws in software from one fixed point of view. None of
  *  these files depends on GPAC or emscripten, so they can be compiled natively
  *  and checked against another implementation.
  */
@@ -21,18 +21,19 @@ typedef enum
 	MESH_GLTF,
 	MESH_3MF,
 	MESH_FBX,
-	MESH_LAS
+	MESH_LAS,
+	MESH_USD
 } MeshFormat;
 
 /* What the two filters of this module take. */
-#define MESH3D_EXTENSIONS "stl|obj|ply|glb|gltf|3mf|fbx|las|laz"
-#define MESH3D_MIME_TYPES "model/stl|application/sla|application/vnd.ms-pki.stl|model/obj|model/ply|model/gltf-binary|model/gltf+json|model/3mf|model/fbx|model/x-fbx|application/vnd.autodesk.fbx|application/vnd.las|application/vnd.laszip|application/vnd.ms-package.3dmanufacturing-3dmodel+xml"
+#define MESH3D_EXTENSIONS "stl|obj|ply|glb|gltf|3mf|fbx|las|laz|usdz|usdc|usda|usd"
+#define MESH3D_MIME_TYPES "model/stl|application/sla|application/vnd.ms-pki.stl|model/obj|model/ply|model/gltf-binary|model/gltf+json|model/3mf|model/fbx|model/x-fbx|model/vnd.usdz+zip|model/vnd.usda|model/vnd.pixar.usd|application/vnd.autodesk.fbx|application/vnd.las|application/vnd.laszip|application/vnd.ms-package.3dmanufacturing-3dmodel+xml"
 
 #define MESH_OK              0
 #define MESH_ERR_MEMORY     -1
 #define MESH_ERR_BITSTREAM  -2   /* truncated, or not the format claimed */
 #define MESH_ERR_VARIANT    -3   /* a variant of the format not handled here */
-#define MESH_ERR_EXTERNAL   -4   /* glTF whose data is in other files */
+#define MESH_ERR_EXTERNAL   -4   /* data in other files */
 #define MESH_ERR_EMPTY      -5   /* nothing to draw */
 
 /* Maps a file extension (without the dot, any case) to a format; 0 if it is
@@ -118,6 +119,7 @@ int mesh_load_ply(Mesh *m, const unsigned char *data, size_t size);
 int mesh_load_gltf(Mesh *m, const unsigned char *data, size_t size);
 int mesh_load_3mf(Mesh *m, const unsigned char *data, size_t size);
 int mesh_load_fbx(Mesh *m, const unsigned char *data, size_t size);
+int mesh_load_usd(Mesh *m, const unsigned char *data, size_t size);
 int mesh_load_las(Mesh *m, const unsigned char *data, size_t size);
 
 /* Any of them. m is to be freed whatever the result. */
