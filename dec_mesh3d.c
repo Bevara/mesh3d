@@ -2,7 +2,7 @@
  *			GPAC - Multimedia Framework C SDK
  *
  *  This file is part of GPAC / 3D model filter: STL, Wavefront OBJ, PLY,
- *  glTF 2.0, 3MF, FBX, LAS, LAZ, USD and CIF, drawn as one picture.
+ *  glTF 2.0, 3MF, FBX, LAS, LAZ, E57, USD and CIF, drawn as one picture.
  *
  *  The readers and the software renderer (mesh_*.c) have no GPAC dependency,
  *  see mesh3d.h. The format is chosen from the file extension: a text STL, an
@@ -172,7 +172,7 @@ static const GF_FilterCapability Mesh3DDecCaps[] =
 GF_FilterRegister Mesh3DDecoderRegister = {
 	.name = "mesh3ddec",
 	GF_FS_SET_DESCRIPTION("3D model viewer (STL, OBJ, PLY, glTF, 3MF, FBX, USDZ, CIF)")
-		GF_FS_SET_HELP("This filter draws 3D models as a picture of 1024 x 768 pixels: STL, Wavefront OBJ, PLY, glTF 2.0 (GLB, or glTF with its data inside), 3MF, FBX, LAS, LAZ, USD (USDZ) and CIF (crystals and proteins). The point of view is fixed: from the front, to the right and above. Animations are not played, and the materials an OBJ keeps in another file are not seen.")
+		GF_FS_SET_HELP("This filter draws 3D models as a picture of 1024 x 768 pixels: STL, Wavefront OBJ, PLY, glTF 2.0 (GLB, or glTF with its data inside), 3MF, FBX, LAS, LAZ, E57, USD (USDZ) and CIF (crystals and proteins). The point of view is fixed: from the front, to the right and above. Animations are not played, and the materials an OBJ keeps in another file are not seen.")
 			.private_size = sizeof(GF_Mesh3DDecCtx),
 	/* after mesh3dscene, when the session can take either: see scene_mesh3d.c */
 	.priority = 1,

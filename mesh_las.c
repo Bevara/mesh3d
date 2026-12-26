@@ -932,7 +932,7 @@ static int cloud_add(Cloud *c, const Point *p)
 
 /* Without colours the height gives one, from blue to red, the 1 % of points
  * at each end apart: one stray point would leave all the others alike. */
-static int color_by_height(Mesh *m)
+int mesh_color_by_height(Mesh *m)
 {
 	static const unsigned char ramp[6][3] = {{49, 74, 158}, {42, 140, 190}, {70, 170, 110}, {225, 200, 70}, {230, 130, 50}, {190, 45, 45}};
 	float lo = m->v[0].p[2], hi = lo;
@@ -1231,7 +1231,7 @@ int mesh_load_las(Mesh *m, const unsigned char *data, size_t size)
 	m->z_up = 1;
 	m->colored = 1;
 	if (!c.most)
-		err = color_by_height(m);
+		err = mesh_color_by_height(m);
 	for (i = 0; i < m->nv; i++)
 	{
 		MeshVertex *v = &m->v[i];

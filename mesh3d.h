@@ -1,9 +1,9 @@
 /*
  *  3D models to a picture: STL, Wavefront OBJ, PLY, glTF 2.0 (GLB), 3MF,
- *  FBX, USD (USDZ) and CIF (crystals and macromolecules).
+ *  FBX, USD (USDZ), CIF (crystals and macromolecules), LAS, LAZ and E57.
  *
  *  The readers (mesh_load.c, mesh_gltf.c, mesh_3mf.c, mesh_fbx.c,
- *  mesh_las.c, mesh_usd.c, mesh_cif.c) all fill the same Mesh, which
+ *  mesh_las.c, mesh_e57.c, mesh_usd.c, mesh_cif.c) all fill the same Mesh, which
  *  mesh_render.c draws in software from one fixed point of view. None of these
  *  files depends on GPAC or emscripten, so they can be compiled natively
  *  and checked against another implementation.
@@ -24,12 +24,13 @@ typedef enum
 	MESH_FBX,
 	MESH_LAS,
 	MESH_USD,
-	MESH_CIF
+	MESH_CIF,
+	MESH_E57
 } MeshFormat;
 
 /* What the two filters of this module take. */
-#define MESH3D_EXTENSIONS "stl|obj|ply|glb|gltf|3mf|fbx|las|laz|usdz|usdc|usda|usd|cif|mmcif"
-#define MESH3D_MIME_TYPES "model/stl|application/sla|application/vnd.ms-pki.stl|model/obj|model/ply|model/gltf-binary|model/gltf+json|model/3mf|model/fbx|model/x-fbx|model/vnd.usdz+zip|model/vnd.usda|model/vnd.pixar.usd|application/vnd.autodesk.fbx|chemical/x-cif|chemical/x-mmcif|application/vnd.las|application/vnd.laszip|application/vnd.ms-package.3dmanufacturing-3dmodel+xml"
+#define MESH3D_EXTENSIONS "stl|obj|ply|glb|gltf|3mf|fbx|las|laz|e57|usdz|usdc|usda|usd|cif|mmcif"
+#define MESH3D_MIME_TYPES "model/stl|application/sla|application/vnd.ms-pki.stl|model/obj|model/ply|model/gltf-binary|model/gltf+json|model/3mf|model/fbx|model/x-fbx|model/vnd.usdz+zip|model/vnd.usda|model/vnd.pixar.usd|application/vnd.autodesk.fbx|chemical/x-cif|chemical/x-mmcif|application/vnd.las|application/vnd.laszip|model/e57|application/vnd.ms-package.3dmanufacturing-3dmodel+xml"
 
 #define MESH_OK              0
 #define MESH_ERR_MEMORY     -1
@@ -124,6 +125,9 @@ int mesh_load_fbx(Mesh *m, const unsigned char *data, size_t size);
 int mesh_load_usd(Mesh *m, const unsigned char *data, size_t size);
 int mesh_load_cif(Mesh *m, const unsigned char *data, size_t size);
 int mesh_load_las(Mesh *m, const unsigned char *data, size_t size);
+int mesh_load_e57(Mesh *m, const unsigned char *data, size_t size);
+/* For a cloud without colours: from blue, the lowest, to red. */
+int mesh_color_by_height(Mesh *m);
 
 /* Any of them. m is to be freed whatever the result. */
 int mesh_load(Mesh *m, MeshFormat format, const unsigned char *data, size_t size);

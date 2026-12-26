@@ -591,7 +591,7 @@ int mesh_format_from_ext(const char *ext, MeshFormat *format)
 {
 	static const struct { const char *ext; MeshFormat format; } known[] = {
 		{"stl", MESH_STL}, {"obj", MESH_OBJ}, {"ply", MESH_PLY}, {"glb", MESH_GLTF}, {"gltf", MESH_GLTF}, {"3mf", MESH_3MF}, {"fbx", MESH_FBX},
-		{"las", MESH_LAS}, {"laz", MESH_LAS}, {"usdz", MESH_USD}, {"usdc", MESH_USD}, {"usda", MESH_USD}, {"usd", MESH_USD},
+		{"las", MESH_LAS}, {"laz", MESH_LAS}, {"e57", MESH_E57}, {"usdz", MESH_USD}, {"usdc", MESH_USD}, {"usda", MESH_USD}, {"usd", MESH_USD},
 		{"cif", MESH_CIF}, {"mmcif", MESH_CIF}};
 	size_t i, k;
 	for (i = 0; i < sizeof(known) / sizeof(known[0]); i++)
@@ -621,6 +621,7 @@ int mesh_load(Mesh *m, MeshFormat format, const unsigned char *data, size_t size
 	case MESH_3MF: return mesh_load_3mf(m, data, size);
 	case MESH_FBX: return mesh_load_fbx(m, data, size);
 	case MESH_LAS: return mesh_load_las(m, data, size);
+	case MESH_E57: return mesh_load_e57(m, data, size);
 	case MESH_USD: return mesh_load_usd(m, data, size);
 	case MESH_CIF: return mesh_load_cif(m, data, size);
 	default: return MESH_ERR_VARIANT;
