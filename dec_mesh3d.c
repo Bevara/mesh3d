@@ -193,6 +193,9 @@ const GF_FilterRegister *mesh3dscene_register(GF_FilterSession *session);
 #include "filter_register.h"
 __attribute__((constructor))
 void register_mesh3ddec(void) {
-    gf_filter_auto_register("mesh3ddec", mesh3ddec_register);
+    /* the scene first: behind a filter that gives a model (gpcc), the session looks
+     * for the whole chain at once and does not compare the priorities, so that the
+     * first of the two that reaches the compositor is taken */
     gf_filter_auto_register("mesh3dscene", mesh3dscene_register);
+    gf_filter_auto_register("mesh3ddec", mesh3ddec_register);
 }
