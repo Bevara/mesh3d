@@ -1166,6 +1166,101 @@ done:
 	return err;
 }
 
+/* COPC keeps the points in cells that each halve the ones above, and says where
+ * each cell is: a few levels are enough to draw a survey, and the others are not
+ * decompressed. */
+#define ENOUGH_POINTS 1500000
+#define MAX_CELLS 4000000
+#define MAX_LEVELS 32
+
+typedef struct { unsigned long long at; u32 bytes, points, level; } Cell;
+
+static int by_place(const void *a, const void *b)
+{
+	const Cell *x = a, *y = b;
+	return x->at < y->at ? -1 : x->at > y->at;
+}
+
+/* The cells of the first levels that have enough points; 0 when the file does
+ * not say, or says something that does not hold. */
+static size_t find_cells(const Cloud *c, Cell **cells, unsigned long long *points)
+{
+	size_t len = 0, n = 0, done = 0, cap = 0, pages = 0, i;
+	const u8 *r = find_record(c->data, c->size, "copc", 1, &len);
+	unsigned long long levels[MAX_LEVELS] = {0}, total = 0;
+	u32 deep = 0;
+	int err;
+	*cells = NULL;
+	if (!r || len < 160)
+		return 0;
+	/* (a page of cells is itself listed among the cells, without points) */
+	err = mesh_grow((void **)cells, &cap, 0, 1, sizeof(Cell));
+	if (err != MESH_OK)
+		return 0;
+	(*cells)[n].at = rd64(r + 40);
+	(*cells)[n].bytes = (u32)rd64(r + 48);
+	(*cells)[n].points = 0xFFFFFFFFu;
+	(*cells)[n++].level = 0;
+	for (done = 0; done < n; done++)
+	{
+		const Cell page = (*cells)[done];
+		const u8 *e;
+		if (page.points != 0xFFFFFFFFu)
+			continue;
+		if (page.at > c->size || page.bytes > c->size - page.at || page.bytes % 32 || ++pages > 100000)
+			return 0;
+		e = c->data + page.at;
+		for (i = 0; i < page.bytes / 32; i++, e += 32)
+		{
+			Cell cell;
+			cell.level = rd32(e);
+			cell.at = rd64(e + 16);
+			cell.bytes = rd32(e + 24);
+			cell.points = rd32(e + 28);
+			if (!cell.points)
+				continue;
+			if (cell.level >= MAX_LEVELS || cell.at > c->size || cell.bytes > c->size - cell.at || n >= MAX_CELLS)
+				return 0;
+			if (cell.points != 0xFFFFFFFFu)
+			{
+				if (cell.points > 0x7FFFFFFFu)
+					return 0;
+				levels[cell.level] += cell.points;
+			}
+			if (mesh_grow((void **)cells, &cap, n, 1, sizeof(Cell)) != MESH_OK)
+				return 0;
+			(*cells)[n++] = cell;
+		}
+	}
+	for (deep = 0; deep < MAX_LEVELS; deep++)
+	{
+		total += levels[deep];
+		if (total >= ENOUGH_POINTS)
+			break;
+	}
+	for (i = done = 0; i < n; i++)
+		if ((*cells)[i].points != 0xFFFFFFFFu && (*cells)[i].level <= deep)
+			(*cells)[done++] = (*cells)[i];
+	qsort(*cells, done, sizeof(Cell), by_place);
+	*points = total;
+	return done;
+}
+
+static int read_cells(Cloud *c, const Cell *cells, size_t n, size_t length, int layered)
+{
+	Laz z;
+	size_t len = 0, i;
+	const u8 *r = find_record(c->data, c->size, "laszip encoded", 22204, &len);
+	u32 how = 0, chunk = 0;
+	int err;
+	memset(&z, 0, sizeof(z));
+	err = laz_open(&z, r, len, layered, length, &how, &chunk);
+	for (i = 0; i < n && err == MESH_OK; i++)
+		err = read_chunk(c, &z, (size_t)cells[i].at, (size_t)cells[i].at + cells[i].bytes, cells[i].points);
+	laz_free(&z);
+	return err;
+}
+
 int mesh_load_las(Mesh *m, const unsigned char *data, size_t size)
 {
 	/* the shortest record of each format, and where its colours are */
@@ -1174,6 +1269,8 @@ int mesh_load_las(Mesh *m, const unsigned char *data, size_t size)
 	size_t at, length, i;
 	unsigned long long n;
 	int format, packed, err = MESH_OK, pass;
+	Cell *cells = NULL;
+	size_t ncells = 0;
 	memset(&c, 0, sizeof(c));
 	if (size < 227 || memcmp(data, "LASF", 4))
 		return MESH_ERR_BITSTREAM;
@@ -1217,13 +1314,24 @@ int mesh_load_las(Mesh *m, const unsigned char *data, size_t size)
 			c.scale[0] *= 111320 * cos(lat * 3.14159265358979323846 / 180);
 		c.scale[1] *= 111320;
 	}
+	if (packed && n > MAX_POINTS)
+	{
+		unsigned long long some = 0;
+		ncells = find_cells(&c, &cells, &some);
+		if (ncells)
+		{
+			n = some;
+			c.every = (n + MAX_POINTS - 1) / MAX_POINTS;
+		}
+	}
 	err = mesh_grow((void **)&m->v, &m->cv, 0, (size_t)(n / c.every) + 1, sizeof(MeshVertex));
 	for (pass = 0; pass < 2 && err == MESH_OK && !m->nv; pass++)
 	{
 		c.noise = pass;
 		c.seen = 0;
-		err = packed ? read_packed(&c, at, length, format > 5, n) : read_plain(&c, at, length, format > 5, n);
+		err = ncells ? read_cells(&c, cells, ncells, length, format > 5) : packed ? read_packed(&c, at, length, format > 5, n) : read_plain(&c, at, length, format > 5, n);
 	}
+	free(cells);
 	if (err != MESH_OK)
 		return err;
 	if (!m->nv)
