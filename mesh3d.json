@@ -1,12 +1,12 @@
 {
     "name": "mesh3d",
-    "version": "1.6.2",
-    "description": "3D model viewer (STL, OBJ, PLY, glTF, 3MF, FBX, USDZ, LAS, LAZ, E57, CIF)",
+    "version": "1.7.0",
+    "description": "3D model viewer (STL, OBJ, PLY)",
     "filters": [
         "mesh3ddec",
         "mesh3dscene"
     ],
-    "help": "This filter draws 3D models as a picture of 1024 x 768 pixels: STL, Wavefront OBJ, PLY, glTF 2.0 (GLB, or glTF with its data inside), 3MF, FBX, USD (USDZ, or a single .usdc or .usda), the clouds of points of LAS, LAZ and E57, and the crystals, molecules and proteins of CIF. In an interactive canvas, the model is composed as a scene that is turned by hand.",
+    "help": "This filter draws 3D models as a picture of 1024 x 768 pixels: STL, Wavefront OBJ and PLY, and the models that other filters read (glTF, FBX, USD, 3MF, LAS, LAZ, E57, CIF). In an interactive canvas, the model is composed as a scene that is turned by hand.",
     "support": [
         "image"
     ],
@@ -18,20 +18,7 @@
     "extension": {
         "stl": "img",
         "obj": "img",
-        "ply": "img",
-        "glb": "img",
-        "gltf": "img",
-        "3mf": "img",
-        "fbx": "img",
-        "las": "img",
-        "laz": "img",
-        "e57": "img",
-        "usdz": "img",
-        "usdc": "img",
-        "usda": "img",
-        "usd": "img",
-        "cif": "img",
-        "mmcif": "img"
+        "ply": "img"
     },
     "using": [
         "mm_solver_minimal_1.0.1",
@@ -55,7 +42,7 @@
     ],
     "patents": {
         "status": "royalty-free",
-        "note": "STL, OBJ, PLY, glTF 2.0 (Khronos, ISO/IEC 12113), 3MF (3MF Consortium); FBX is a proprietary format of Autodesk, read here without its SDK; USD (Pixar, Alliance for OpenUSD); LAS (ASPRS, OGC community standard) and LAZ (LASzip, Apache-2.0); E57 (ASTM E2807); CIF and mmCIF (IUCr, wwPDB)",
+        "note": "STL, OBJ and PLY",
         "checked": "2026-12-26"
     }
 }

@@ -1,8 +1,8 @@
 /*
  *			GPAC - Multimedia Framework C SDK
  *
- *  This file is part of GPAC / 3D model loader: STL, Wavefront OBJ, PLY,
- *  glTF 2.0, 3MF, FBX, LAS, LAZ, E57, USD and CIF, into the scene graph of the compositor.
+ *  This file is part of GPAC / 3D model loader: STL, Wavefront OBJ and PLY,
+ *  and the models that other filters read, into the scene graph of the compositor.
  *
  *  It is the second filter of this module. dec_mesh3d.c draws a model as a
  *  picture, for a page that shows an image; this one gives the compositor a
@@ -26,6 +26,7 @@
 #include <string.h>
 
 #include "mesh3d.h"
+#include "mesh_input.h"
 
 /* The field of view, in radians, and where the sphere of the model fills it. */
 #define FIELD_OF_VIEW 0.7f
@@ -40,6 +41,7 @@ typedef struct
 	GF_Scene *scene;
 	MeshFormat format;
 	Bool has_format, done;
+	MeshInput input;
 	u32 checks;          /* of the size of the canvas, still to be made */
 } GF_Mesh3DSceneCtx;
 
@@ -277,30 +279,25 @@ static int add_surroundings(Builder *b)
 	return MESH_OK;
 }
 
-static int build(GF_Mesh3DSceneCtx *ctx, const u8 *data, u32 size)
+static int build(GF_Mesh3DSceneCtx *ctx, const Mesh *m)
 {
-	Mesh m;
 	Builder b;
-	int err = mesh_load(&m, ctx->format, data, size);
+	int err;
 	memset(&b, 0, sizeof(b));
 	b.graph = ctx->scene->graph;
+	b.nb_look = (unsigned int)m->nmat;
+	b.look = calloc(m->nmat ? m->nmat : 1, sizeof(*b.look));
+	b.root = b.look ? new_node(b.graph, TAG_X3D_Group, NULL) : NULL;
+	err = b.root ? add_surroundings(&b) : MESH_ERR_MEMORY;
+	/* the graph owns the nodes from now on, whatever happens */
+	if (b.root)
+		gf_sg_set_root_node(b.graph, b.root);
+	gf_sg_set_scene_size_info(b.graph, WIDTH, HEIGHT, GF_TRUE);
 	if (err == MESH_OK)
-	{
-		b.nb_look = (unsigned int)m.nmat;
-		b.look = calloc(m.nmat ? m.nmat : 1, sizeof(*b.look));
-		b.root = b.look ? new_node(b.graph, TAG_X3D_Group, NULL) : NULL;
-		err = b.root ? add_surroundings(&b) : MESH_ERR_MEMORY;
-		/* the graph owns the nodes from now on, whatever happens */
-		if (b.root)
-			gf_sg_set_root_node(b.graph, b.root);
-		gf_sg_set_scene_size_info(b.graph, WIDTH, HEIGHT, GF_TRUE);
-	}
-	if (err == MESH_OK)
-		err = mesh_scene(&m, add_shape, &b);
+		err = mesh_scene(m, add_shape, &b);
 	if (err == MESH_OK)
 		gf_node_init(b.root);
 	free(b.look);
-	mesh_release(&m);
 	return err;
 }
 
@@ -371,10 +368,6 @@ static Bool mesh3dscene_process_event(GF_Filter *filter, const GF_FilterEvent *e
 static GF_Err mesh3dscene_process(GF_Filter *filter)
 {
 	GF_Mesh3DSceneCtx *ctx = (GF_Mesh3DSceneCtx *)gf_filter_get_udta(filter);
-	GF_FilterPacket *pck;
-	const u8 *data;
-	const char *why;
-	u32 size;
 	int res = MESH_ERR_VARIANT;
 
 	guard_audio();
@@ -397,20 +390,19 @@ static GF_Err mesh3dscene_process(GF_Filter *filter)
 		return GF_OK;
 	if (!ctx->scene)
 		return GF_OK;
-	pck = gf_filter_pid_get_packet(ctx->ipid);
-	if (!pck)
+	if (ctx->has_format)
+		res = mesh_input_read(&ctx->input, ctx->ipid, ctx->format);
+	if (res == MESH_WAITING)
+		return GF_OK;
+	ctx->done = GF_TRUE;
+	if (res == MESH_OK)
+		res = build(ctx, &ctx->input.mesh);
+	mesh_input_release(&ctx->input);
+	if (res == MESH_NOTHING)
 	{
-		if (!gf_filter_pid_is_eos(ctx->ipid))
-			return GF_OK;
-		ctx->done = GF_TRUE;
 		gf_filter_pid_set_eos(ctx->opid);
 		return GF_EOS;
 	}
-	data = gf_filter_pck_get_data(pck, &size);
-	if (data && ctx->has_format)
-		res = build(ctx, data, size);
-	gf_filter_pid_drop_packet(ctx->ipid);
-	ctx->done = GF_TRUE;
 
 	if (res == MESH_OK)
 	{
@@ -421,14 +413,16 @@ static GF_Err mesh3dscene_process(GF_Filter *filter)
 		gf_filter_ask_rt_reschedule(filter, 50000);
 		return GF_OK;
 	}
-	why = res == MESH_ERR_MEMORY ? "Not enough memory" :
-	      res == MESH_ERR_VARIANT ? "Unsupported variant of this format" :
-	      res == MESH_ERR_EXTERNAL ? "The data of this model are in other files: a .glb or a .usdz holds them all" :
-	      res == MESH_ERR_EMPTY ? "Nothing to draw in this file" : "Truncated or malformed file";
-	GF_LOG(GF_LOG_ERROR, GF_LOG_CODEC, ("[Mesh3DScene] %s\n", why));
+	GF_LOG(GF_LOG_ERROR, GF_LOG_CODEC, ("[Mesh3DScene] %s\n", mesh_input_error(res)));
 	gf_filter_pid_set_eos(ctx->opid);
 	return res == MESH_ERR_MEMORY ? GF_OUT_OF_MEM :
-	       res == MESH_ERR_VARIANT || res == MESH_ERR_EXTERNAL ? GF_NOT_SUPPORTED : GF_NON_COMPLIANT_BITSTREAM;
+	       res == MESH_ERR_VARIANT ? GF_NOT_SUPPORTED : GF_NON_COMPLIANT_BITSTREAM;
+}
+
+static void mesh3dscene_finalize(GF_Filter *filter)
+{
+	GF_Mesh3DSceneCtx *ctx = (GF_Mesh3DSceneCtx *)gf_filter_get_udta(filter);
+	mesh_input_release(&ctx->input);
 }
 
 /* No MIME type here: a filter that has some is only given the files that come with
@@ -444,7 +438,7 @@ static const GF_FilterCapability Mesh3DSceneCaps[] =
 
 GF_FilterRegister Mesh3DSceneRegister = {
 	.name = "mesh3dscene",
-	GF_FS_SET_DESCRIPTION("3D model scene (STL, OBJ, PLY, glTF, 3MF, FBX, LAS, E57, USDZ, CIF)")
+	GF_FS_SET_DESCRIPTION("3D model scene (STL, OBJ, PLY)")
 		GF_FS_SET_HELP("This filter gives a 3D model to the compositor as a scene, in which the model can be turned by hand. It reads the formats of mesh3ddec.")
 			.private_size = sizeof(GF_Mesh3DSceneCtx),
 	.flags = GF_FS_REG_MAIN_THREAD,
@@ -452,6 +446,7 @@ GF_FilterRegister Mesh3DSceneRegister = {
 	.configure_pid = mesh3dscene_configure_pid,
 	.process = mesh3dscene_process,
 	.process_event = mesh3dscene_process_event,
+	.finalize = mesh3dscene_finalize,
 };
 
 const GF_FilterRegister *mesh3dscene_register(GF_FilterSession *session)

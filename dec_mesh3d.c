@@ -1,12 +1,12 @@
 /*
  *			GPAC - Multimedia Framework C SDK
  *
- *  This file is part of GPAC / 3D model filter: STL, Wavefront OBJ, PLY,
- *  glTF 2.0, 3MF, FBX, LAS, LAZ, E57, USD and CIF, drawn as one picture.
+ *  This file is part of GPAC / 3D model filter: STL, Wavefront OBJ and PLY,
+ *  and the models that other filters read, drawn as one picture.
  *
  *  The readers and the software renderer (mesh_*.c) have no GPAC dependency,
- *  see mesh3d.h. The format is chosen from the file extension: a text STL, an
- *  OBJ and a ZIP package have no magic number of their own.
+ *  see mesh3d.h. The format is chosen from the file extension: a text STL and
+ *  an OBJ have no magic number of their own.
  */
 
 #include <gpac/filters.h>
@@ -15,13 +15,15 @@
 #include <stdlib.h>
 
 #include "mesh3d.h"
+#include "mesh_input.h"
 
 typedef struct
 {
 	GF_FilterPid *ipid, *opid;
 	Bool is_playing;
 	MeshFormat format;
-	Bool has_format;
+	Bool has_format, done;
+	MeshInput input;
 } GF_Mesh3DDecCtx;
 
 /* The picture has no size of its own: this one. */
@@ -88,64 +90,34 @@ static Bool mesh3ddec_process_event(GF_Filter *filter, const GF_FilterEvent *evt
 
 static GF_Err mesh3ddec_process(GF_Filter *filter)
 {
-	GF_FilterPacket *pck, *dst_pck;
-	u8 *data, *output;
-	u32 size;
-	int res;
+	GF_FilterPacket *dst_pck;
+	u8 *output;
+	int res = MESH_ERR_VARIANT;
 	GF_Mesh3DDecCtx *ctx = (GF_Mesh3DDecCtx *)gf_filter_get_udta(filter);
 
-	pck = gf_filter_pid_get_packet(ctx->ipid);
-	if (!pck)
-	{
-		if (gf_filter_pid_is_eos(ctx->ipid))
-		{
-			gf_filter_pid_set_eos(ctx->opid);
-			return GF_EOS;
-		}
+	if (ctx->done)
+		return GF_EOS;
+	if (ctx->has_format)
+		res = mesh_input_read(&ctx->input, ctx->ipid, ctx->format);
+	if (res == MESH_WAITING)
 		return GF_OK;
-	}
-	data = (u8 *)gf_filter_pck_get_data(pck, &size);
-	if (!data)
+	ctx->done = GF_TRUE;
+	dst_pck = NULL;
+	if (res == MESH_OK)
 	{
-		gf_filter_pid_drop_packet(ctx->ipid);
-		return GF_IO_ERR;
+		dst_pck = gf_filter_pck_new_alloc(ctx->opid, PIC_WIDTH * PIC_HEIGHT * 3, &output);
+		res = dst_pck ? mesh_render(&ctx->input.mesh, PIC_WIDTH, PIC_HEIGHT, output) : MESH_ERR_MEMORY;
 	}
-	if (!ctx->has_format)
-	{
-		gf_filter_pid_drop_packet(ctx->ipid);
-		GF_LOG(GF_LOG_ERROR, GF_LOG_CODEC, ("[Mesh3DDec] No file extension to select a decoder from\n"));
-		return GF_NOT_SUPPORTED;
-	}
-
-	dst_pck = gf_filter_pck_new_alloc(ctx->opid, PIC_WIDTH * PIC_HEIGHT * 3, &output);
-	if (!dst_pck)
-	{
-		gf_filter_pid_drop_packet(ctx->ipid);
-		return GF_OUT_OF_MEM;
-	}
-	res = mesh_draw_file(ctx->format, data, size, PIC_WIDTH, PIC_HEIGHT, output);
-	gf_filter_pid_drop_packet(ctx->ipid);
+	mesh_input_release(&ctx->input);
 	if (res != MESH_OK)
-		gf_filter_pck_discard(dst_pck);
-
-	switch (res)
 	{
-	case MESH_OK:
-		break;
-	case MESH_ERR_MEMORY:
-		return GF_OUT_OF_MEM;
-	case MESH_ERR_VARIANT:
-		GF_LOG(GF_LOG_ERROR, GF_LOG_CODEC, ("[Mesh3DDec] Unsupported variant of this format\n"));
-		return GF_NOT_SUPPORTED;
-	case MESH_ERR_EXTERNAL:
-		GF_LOG(GF_LOG_ERROR, GF_LOG_CODEC, ("[Mesh3DDec] The data of this model are in other files: a .glb or a .usdz holds them all\n"));
-		return GF_NOT_SUPPORTED;
-	case MESH_ERR_EMPTY:
-		GF_LOG(GF_LOG_ERROR, GF_LOG_CODEC, ("[Mesh3DDec] Nothing to draw in this file\n"));
-		return GF_NON_COMPLIANT_BITSTREAM;
-	default:
-		GF_LOG(GF_LOG_ERROR, GF_LOG_CODEC, ("[Mesh3DDec] Truncated or malformed file\n"));
-		return GF_NON_COMPLIANT_BITSTREAM;
+		if (dst_pck)
+			gf_filter_pck_discard(dst_pck);
+		gf_filter_pid_set_eos(ctx->opid);
+		if (res == MESH_NOTHING)
+			return GF_EOS;
+		GF_LOG(GF_LOG_ERROR, GF_LOG_CODEC, ("[Mesh3DDec] %s\n", mesh_input_error(res)));
+		return res == MESH_ERR_MEMORY ? GF_OUT_OF_MEM : res == MESH_ERR_VARIANT ? GF_NOT_SUPPORTED : GF_NON_COMPLIANT_BITSTREAM;
 	}
 
 	gf_filter_pck_set_cts(dst_pck, 0);
@@ -158,6 +130,8 @@ static GF_Err mesh3ddec_process(GF_Filter *filter)
 
 static void mesh3ddec_finalize(GF_Filter *filter)
 {
+	GF_Mesh3DDecCtx *ctx = (GF_Mesh3DDecCtx *)gf_filter_get_udta(filter);
+	mesh_input_release(&ctx->input);
 }
 
 static const GF_FilterCapability Mesh3DDecCaps[] =
@@ -171,8 +145,8 @@ static const GF_FilterCapability Mesh3DDecCaps[] =
 
 GF_FilterRegister Mesh3DDecoderRegister = {
 	.name = "mesh3ddec",
-	GF_FS_SET_DESCRIPTION("3D model viewer (STL, OBJ, PLY, glTF, 3MF, FBX, USDZ, CIF)")
-		GF_FS_SET_HELP("This filter draws 3D models as a picture of 1024 x 768 pixels: STL, Wavefront OBJ, PLY, glTF 2.0 (GLB, or glTF with its data inside), 3MF, FBX, LAS, LAZ, E57, USD (USDZ) and CIF (crystals and proteins). The point of view is fixed: from the front, to the right and above. Animations are not played, and the materials an OBJ keeps in another file are not seen.")
+	GF_FS_SET_DESCRIPTION("3D model viewer (STL, OBJ, PLY)")
+		GF_FS_SET_HELP("This filter draws 3D models as a picture of 1024 x 768 pixels: STL, Wavefront OBJ and PLY, and the models that other filters read (glTF, FBX, USD, 3MF, LAS, LAZ, E57, CIF). The point of view is fixed: from the front, to the right and above. The materials an OBJ keeps in another file are not seen.")
 			.private_size = sizeof(GF_Mesh3DDecCtx),
 	/* after mesh3dscene, when the session can take either: see scene_mesh3d.c */
 	.priority = 1,

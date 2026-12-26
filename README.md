@@ -1,5 +1,5 @@
 # mesh3d
-This filter draws 3D models as a picture of 1024 x 768 pixels: STL, Wavefront OBJ, PLY, glTF 2.0 (GLB, or glTF with its data inside), 3MF, FBX, USD (USDZ, or a single .usdc or .usda), the clouds of points of LAS, LAZ and E57, and the crystals, molecules and proteins of CIF. In an interactive canvas, the model is composed as a scene that is turned by hand.
+This filter draws 3D models as a picture of 1024 x 768 pixels: STL, Wavefront OBJ and PLY, and the models that other filters read (glTF, FBX, USD, 3MF, LAS, LAZ, E57, CIF). In an interactive canvas, the model is composed as a scene that is turned by hand.
 
 The model is seen from the front, 30 degrees to the right and 25 above, in
 parallel projection, and fills the picture on a white background. A file without
@@ -10,27 +10,28 @@ colours is drawn in grey.
 | STL | binary and text, colours of VisCAM and Materialise Magics | |
 | OBJ | faces of any size, normals, colours after the coordinates | materials and textures, which are in other files |
 | PLY | text and binary (both byte orders), normals, colours, clouds of points | triangle strips |
-| glTF 2.0 | GLB, or glTF with its data inside; materials, JPEG and PNG textures, skins and morph targets at rest | data in other files, Draco and meshopt compression, animations |
-| 3MF | core, colours and textures, objects in other parts (production) | beam lattices, composite materials |
-| FBX | binary and text, versions 3000 to 7700; materials, JPEG and PNG textures inside the file, vertex colours, skins and blend shapes at rest, first level of detail | textures in other files, NURBS, subdivision (the base mesh is drawn), animations |
-| USD | USDZ, .usdc and .usda with everything inside; references, payloads, inherits, specializes, variants, instances; meshes, simple shapes, points; UsdPreviewSurface with JPEG and PNG textures; skeletons at the first time sample | what is in other files, subdivision (the base mesh is drawn), blend shapes, curves, NURBS, volumes, MaterialX, animations |
-| LAS, LAZ | versions 1.0 to 1.4, point formats 0 to 10, LAZ of LASzip 2 and later, COPC (over 3 million points, only the levels that the picture needs are decompressed); colours, or else a scale by height from blue to red | LAZ of point formats 4 and 5 (waveforms) and of LASzip 1; coordinate systems, except that degrees are brought to metres |
-| E57 | every scan of the file, brought together by its position; X, Y, Z or distances and angles, in whole numbers of any size or floats; colours, or else the light sent back in greys, or a scale by height | the pictures that the scanner took, the checksums, scans that keep text with each point |
-| CIF, mmCIF | crystals: symmetry operations, atoms in several places (the first is drawn), molecules made whole, edges of the cell; proteins and nucleic acids: a tube per chain, ligands; components of the Protein Data Bank | a crystal with a space group and no symmetry operations, magnetic and modulated structures, helices and sheets as ribbons, water of proteins |
 
-In a CIF file, two atoms are bonded when they are as close as their covalent
-radii allow: the bonds that the file may list are not read. A salt, a metal or a
-framework is cut at the unit cell.
+The other formats are read by filters of their own, loaded for the files that need
+them. Each passes the model on as it is in memory, in the layout of `mesh.h`:
 
-In a LAS or LAZ file, the points marked as noise or withheld are left out, and in
-E57 those marked as invalid. Above 3 million points, one out of a few is drawn.
+| Format | Filter |
+|---|---|
+| glTF 2.0 | [meshgltf](https://github.com/Bevara/meshgltf) |
+| FBX | [meshfbx](https://github.com/Bevara/meshfbx) |
+| USD (USDZ) | [meshusd](https://github.com/Bevara/meshusd) |
+| 3MF | [mesh3mf](https://github.com/Bevara/mesh3mf) |
+| LAS, LAZ, E57 | [meshscan](https://github.com/Bevara/meshscan) |
+| CIF, mmCIF | [meshcif](https://github.com/Bevara/meshcif) |
+
+[gpcc](https://github.com/Bevara/gpcc) and [vpcc](https://github.com/Bevara/vpcc) give PLY,
+[webifc](https://github.com/Bevara/webifc) gives glTF.
 
 The renderer is in software: no WebGL is needed.
 
 ## In a canvas
 
 ```html
-<canvas is="universal-canvas_1" using="mm_solver_1.0.15" with="mesh3d_1"
+<canvas is="universal-canvas_1" using="mm_solver_1.0.15" with="meshgltf_1;mesh3d_1"
         data-url="https://example.org/model.glb" interactive></canvas>
 ```
 

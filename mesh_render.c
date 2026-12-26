@@ -590,9 +590,7 @@ done:
 int mesh_format_from_ext(const char *ext, MeshFormat *format)
 {
 	static const struct { const char *ext; MeshFormat format; } known[] = {
-		{"stl", MESH_STL}, {"obj", MESH_OBJ}, {"ply", MESH_PLY}, {"glb", MESH_GLTF}, {"gltf", MESH_GLTF}, {"3mf", MESH_3MF}, {"fbx", MESH_FBX},
-		{"las", MESH_LAS}, {"laz", MESH_LAS}, {"e57", MESH_E57}, {"usdz", MESH_USD}, {"usdc", MESH_USD}, {"usda", MESH_USD}, {"usd", MESH_USD},
-		{"cif", MESH_CIF}, {"mmcif", MESH_CIF}};
+		{"stl", MESH_STL}, {"obj", MESH_OBJ}, {"ply", MESH_PLY}, {MESH_STREAM_EXT, MESH_STREAM}};
 	size_t i, k;
 	for (i = 0; i < sizeof(known) / sizeof(known[0]); i++)
 	{
@@ -617,24 +615,6 @@ int mesh_load(Mesh *m, MeshFormat format, const unsigned char *data, size_t size
 	case MESH_STL: return mesh_load_stl(m, data, size);
 	case MESH_OBJ: return mesh_load_obj(m, data, size);
 	case MESH_PLY: return mesh_load_ply(m, data, size);
-	case MESH_GLTF: return mesh_load_gltf(m, data, size);
-	case MESH_3MF: return mesh_load_3mf(m, data, size);
-	case MESH_FBX: return mesh_load_fbx(m, data, size);
-	case MESH_LAS: return mesh_load_las(m, data, size);
-	case MESH_E57: return mesh_load_e57(m, data, size);
-	case MESH_USD: return mesh_load_usd(m, data, size);
-	case MESH_CIF: return mesh_load_cif(m, data, size);
 	default: return MESH_ERR_VARIANT;
 	}
-}
-
-int mesh_draw_file(MeshFormat format, const unsigned char *data, size_t size,
-                   unsigned int width, unsigned int height, unsigned char *rgb)
-{
-	Mesh m;
-	int err = mesh_load(&m, format, data, size);
-	if (err == MESH_OK)
-		err = mesh_render(&m, width, height, rgb);
-	mesh_release(&m);
-	return err;
 }
